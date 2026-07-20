@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>BETA GAME</title>
+<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Nosifer&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:100%; height:100%; overflow:hidden; background:#000; font-family: sans-serif; }
+  .page { position:fixed; inset:0; display:none; align-items:center; justify-content:center; }
+  .page.active { display:flex; }
+
+  /* ---------- PAGE 1: Inicio ---------- */
+  #page-start { background:#000; }
+  #start-btn {
+    color:#fff;
+    font-family: 'Nosifer', 'Creepster', cursive;
+    font-size: 3.5rem;
+    text-align:center;
+    cursor:pointer;
+    user-select:none;
+    animation: shake 0.25s infinite;
+    text-shadow: 0 0 10px #900, 0 0 20px #500;
+    padding: 20px;
+    line-height:1.2;
+  }
+  @keyframes shake {
+    0%   { transform: translate(0,0) rotate(0deg); }
+    20%  { transform: translate(-3px,2px) rotate(-1deg); }
+    40%  { transform: translate(3px,-2px) rotate(1deg); }
+    60%  { transform: translate(-2px,-2px) rotate(-1deg); }
+    80%  { transform: translate(2px,2px) rotate(1deg); }
+    100% { transform: translate(0,0) rotate(0deg); }
+  }
+
+  /* ---------- PAGE 2: Login ---------- */
+  #page-login { background:#fff; flex-direction:column; }
+  #page-login h1 { font-size:2.5rem; color:#111; margin-bottom:30px; font-family: Arial, sans-serif; }
+  #page-login input {
+    display:block; width:280px; padding:12px; margin:8px 0;
+    font-size:1rem; border:2px solid #333; border-radius:6px; outline:none;
+  }
+  #login-btn {
+    margin-top:20px; padding:12px 40px; font-size:1.1rem; font-weight:bold;
+    background:#22c55e; color:#fff; border:none; border-radius:8px; cursor:pointer;
+    letter-spacing:1px;
+  }
+  #login-btn:hover { background:#16a34a; }
+
+  /* Notificación */
+  #toast {
+    position:fixed; top:30px; left:50%; transform:translateX(-50%);
+    background:#111; color:#fff; padding:15px 25px; border-radius:8px;
+    font-family: Arial, sans-serif; font-size:1rem;
+    box-shadow:0 6px 20px rgba(0,0,0,0.4);
+    opacity:0; pointer-events:none; transition: opacity 0.3s;
+    z-index:9999;
+  }
+  #toast.show { opacity:1; }
+
+  /* ---------- Páginas con imagen de fondo ---------- */
+  .img-page { background:#000; }
+  .img-wrap {
+    position:relative;
+    width:100vw;
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+  }
+  .img-wrap img.bg {
+    width:100vw;
+    height:100vh;
+    object-fit:cover;
+    display:block;
+  }
+  .hotspot {
+    position:absolute;
+    cursor:pointer;
+    background:transparent;
+    border:none;
+    padding:0;
+  }
+
+  /* ---------- Botones sobre PAGINA PRINCIPAL (botones ya dibujados en la imagen) ---------- */
+  .btn-juega { top:66%; left:33%;  width:16%; height:11%; }
+  .btn-muere { top:66%; left:54%;  width:16%; height:11%; }
+
+  /* ---------- Botones sobre CASA DE FEDE (iconos en la esquina inferior) ---------- */
+  .btn-elevador { top:87%; left:0.5%; width:5.5%; height:12%; }
+  .btn-payaso   { top:87%; left:94%;  width:5.5%; height:12%; }
+
+  /* ---------- Botón casa en PISOS DE ELEVADOR (esquina inferior derecha) ---------- */
+  .btn-casa-elev { top:87%; left:94%; width:5.5%; height:12%; }
+
+  /* ---------- Botón casa en PAYASOS DE BETA (esquina inferior derecha) ---------- */
+  .btn-casa-pay { top:87%; left:94%; width:5.5%; height:12%; }
+
+  /* ---------- Video MUERE ---------- */
+  #page-muere { background:#000; }
+  #page-muere video { width:100vw; height:100vh; object-fit:cover; }
+</style>
+</head>
+<body>
+
+<!-- PÁGINA 1: INICIO -->
+<div id="page-start" class="page active">
+  <div id="start-btn" onclick="goTo('page-login')">CLICK PARA EMPEZAR<br>BETA GAME</div>
+</div>
+
+<!-- PÁGINA 2: LOGIN -->
+<div id="page-login" class="page">
+  <h1>INICIAR SESION</h1>
+  <input type="text" id="user" placeholder="Usuario" autocomplete="off">
+  <input type="password" id="pass" placeholder="Contraseña" autocomplete="off">
+  <button id="login-btn" onclick="doLogin()">LOG IN</button>
+</div>
+
+<!-- PÁGINA 3: PRINCIPAL (imagen BETA GAME con JUEGA / MUERE dibujados) -->
+<div id="page-principal" class="page img-page">
+  <div class="img-wrap">
+    <img class="bg" src="PAGINA PRINCIPAL.png" alt="Pagina Principal">
+    <button class="hotspot btn-juega" title="JUEGA"
+            onclick="stopMainSound(); goTo('page-casa')"></button>
+    <button class="hotspot btn-muere" title="MUERE"
+            onclick="stopMainSound(); goTo('page-muere'); playMuereVideo()"></button>
+  </div>
+  <audio id="main-sound" src="SONIDO DE ALERTA DE PAGINA PRINCIPAL DE BETA GAME.opus" preload="auto"></audio>
+</div>
+
+<!-- PÁGINA 4: CASA DE FEDE -->
+<div id="page-casa" class="page img-page">
+  <div class="img-wrap">
+    <img class="bg" src="CASA DE FEDE.png" alt="Casa de Fede">
+    <button class="hotspot btn-elevador" title="Elevador"
+            onclick="goTo('page-elevador')"></button>
+    <button class="hotspot btn-payaso" title="Payasos"
+            onclick="goTo('page-payasos')"></button>
+  </div>
+</div>
+
+<!-- PÁGINA 5: PISOS DE ELEVADOR -->
+<div id="page-elevador" class="page img-page">
+  <div class="img-wrap">
+    <img class="bg" src="PISOS DE ELEVADOR.png" alt="Pisos de Elevador">
+    <button class="hotspot btn-casa-elev" title="Volver a casa"
+            onclick="goTo('page-casa')"></button>
+  </div>
+</div>
+
+<!-- PÁGINA 6: PAYASOS DE BETA -->
+<div id="page-payasos" class="page img-page">
+  <div class="img-wrap">
+    <img class="bg" src="PAYASOS DE BETA.png" alt="Payasos de Beta">
+    <button class="hotspot btn-casa-pay" title="Volver a casa"
+            onclick="goTo('page-casa')"></button>
+  </div>
+</div>
+
+<!-- PÁGINA 7: MUERE (video) -->
+<div id="page-muere" class="page">
+  <video id="muere-video" controls playsinline>
+    <source src="MUERE BETA GAME.webpm" type="video/webm">
+    Tu navegador no soporta este video.
+  </video>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+  const USER = "RexThe1TopGamer";
+  const PASS = "thebrocoliclub247";
+
+  function goTo(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+
+    if (id === 'page-principal') {
+      const s = document.getElementById('main-sound');
+      s.currentTime = 0;
+      s.loop = false;
+      s.play().catch(()=>{});
+    }
+  }
+
+  function stopMainSound() {
+    const s = document.getElementById('main-sound');
+    s.pause();
+    s.currentTime = 0;
+  }
+
+  function playMuereVideo() {
+    const v = document.getElementById('muere-video');
+    v.currentTime = 0;
+    v.play().catch(()=>{});
+  }
+
+  function doLogin() {
+    const u = document.getElementById('user').value.trim();
+    const p = document.getElementById('pass').value;
+    if (u === USER && p === PASS) {
+      goTo('page-principal');
+    } else {
+      showToast("Lo sentimos los datos no fueron encontrados en el servidor!");
+    }
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  // Permitir login con Enter
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && document.getElementById('page-login').classList.contains('active')) {
+      doLogin();
+    }
+  });
+</script>
+
+</body>
+</html>
